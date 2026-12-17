@@ -13,6 +13,9 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
+from dotenv import load_dotenv
+
+load_dotenv()
 
 cloud = True
 read_freq = 1
@@ -199,11 +202,13 @@ def main():
 
     while True:
         id, data, formatted_datetime = dht.read()
-        print(f"{formatted_datetime} - {id} - {data}")
-        if cloud and data is not None:
-            db.store(id, data)
-        if not cloud:
-            print("Cloud telemetry is off")
+        if data is not None:
+            print(f"{formatted_datetime} - {id}: temperature = {data["temperature"]}")
+            print(f"{formatted_datetime} - {id}: humidity = {data["humidity"]}") 
+            if cloud:
+                db.store(id, data)
+            else:
+                print("Cloud telemetry is off")
         time.sleep(read_freq)
 
 if __name__ == "__main__":
